@@ -10,33 +10,28 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON('["self-hosted","lab","public-isolated"]') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      # GitHub-hosted (fork PRs): setup-python, same version as the lab pin.
-      - if: runner.environment == 'github-hosted'
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version-file: .python-version
-      # Lab: preinstalled pinned Python, red unless version and libpython match. Never downloads.
-      - if: runner.environment != 'github-hosted'
-        uses: ./.github/actions/ci-python
       - name: Check repository contracts
         run: python3 scripts/check_repo.py
       - name: Run tests
         run: python3 -m unittest discover -s tests -v
 
   skill-discovery:
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON('["self-hosted","lab","public-isolated"]') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      # skills CLI needs Node >= 22.20; the lab host ships Node 18.
+      # skills CLI needs Node >= 22.20.
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

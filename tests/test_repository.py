@@ -31,7 +31,7 @@ class RepositoryTests(unittest.TestCase):
             check_repo.check_ci_python(root, errors)
         self.assertTrue(any(".python-version: must hold" in error for error in errors))
         self.assertTrue(any("not python-version:" in error for error in errors))
-        self.assertTrue(any("ci-python" in error for error in errors))
+        self.assertTrue(any("python-version-file" in error for error in errors))
 
     def test_duplicate_case_ids_are_rejected(self):
         row = {
