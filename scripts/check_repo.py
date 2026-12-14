@@ -24,9 +24,6 @@ REQUIRED_FILES = (
     Path("evals/rubric.md"),
     Path(".github/workflows/validate.yml"),
     Path(".python-version"),
-    Path("config/ci-python.lock"),
-    Path("scripts/ci-python-guard.sh"),
-    Path(".github/actions/ci-python/action.yml"),
 )
 FORBIDDEN_PLUGIN_PATHS = (
     Path(".agents/plugins"),
@@ -107,10 +104,8 @@ def check_ci_python(root: Path, errors: list[str]) -> None:
     if re.search(r"^\s*python-version\s*:", workflow, re.MULTILINE):
         errors.append("validate.yml: Python version must come from .python-version, not python-version:")
     for needle in (
-        "if: runner.environment == 'github-hosted'",
+        "uses: actions/setup-python@",
         "python-version-file: .python-version",
-        "if: runner.environment != 'github-hosted'",
-        "uses: ./.github/actions/ci-python",
     ):
         if needle not in workflow:
             errors.append(f"validate.yml: missing {needle}")
